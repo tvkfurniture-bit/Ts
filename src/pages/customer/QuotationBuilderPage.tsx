@@ -32,6 +32,15 @@ import {
   Textarea
 } from '@/components/ui/Primitives';
 
+function parseSafeNum(val: unknown, fallback = 0, min?: number, max?: number): number {
+  const n = typeof val === 'number' ? val : parseFloat(String(val || '').trim());
+  if (isNaN(n) || !isFinite(n)) return fallback;
+  let res = n;
+  if (min !== undefined && res < min) res = min;
+  if (max !== undefined && res > max) res = max;
+  return res;
+}
+
 export const QuotationBuilderPage: React.FC = () => {
   const { workspace, user } = useAuth();
   const { showToast } = useToast();
@@ -93,8 +102,8 @@ export const QuotationBuilderPage: React.FC = () => {
     setTitle(q.title);
     setCustomerOrgName(q.customer_org_name);
     setCustomerState(q.customer_state || company?.primary_state || 'West Bengal');
-    setDiscountInr(String(q.discount_inr || 0));
-    setGstRatePct(String(q.gst_rate_pct || 18));
+    setDiscountInr(String(q.discount_inr !== undefined && q.discount_inr !== null ? q.discount_inr : 0));
+    setGstRatePct(String(q.gst_rate_pct !== undefined && q.gst_rate_pct !== null ? q.gst_rate_pct : 18));
     setTermsText(q.terms_text || '');
     setTechnicalDraftText(q.technical_draft_text || '');
     const parsedItems = safeJsonParse<QuotationLineItem[]>(q.line_items_json, []);
@@ -107,6 +116,7 @@ export const QuotationBuilderPage: React.FC = () => {
     setTitle('');
     setCustomerOrgName('');
     setDiscountInr('0');
+    setGstRatePct('18');
     setTechnicalDraftText('');
     setTermsText(company?.standard_commercial_terms || '');
     setLineItems([{ description: '', hsnSac: '', unit: 'Nos', qty: 1, unitRateInr: 0 }]);
@@ -120,7 +130,7 @@ export const QuotationBuilderPage: React.FC = () => {
         hsnSac: item.hsnSac || '',
         unit: item.unit || 'Nos',
         qty: 1,
-        unitRateInr: Number(item.unitRateInr || 0)
+        unitRateInr: parseSafeNum(item.unitRateInr, 0, 0)
       }
     ]);
   };
@@ -130,29 +140,41 @@ export const QuotationBuilderPage: React.FC = () => {
   };
 
   const subtotal = lineItems.reduce(
-    (sum, r) => sum + Math.max(0, Number(r.qty || 0)) * Math.max(0, Number(r.unitRateInr || 0)),
+    (sum, r) => sum + parseSafeNum(r.qty, 0, 0) * parseSafeNum(r.unitRateInr, 0, 0),
     0
   );
-  const discount = Math.min(subtotal, Math.max(0, Number(discountInr || 0)));
+  const rawDiscount = parseSafeNum(discountInr, 0, 0);
+  const discount = Math.min(subtotal, rawDiscount);
+  const safeGstRate = parseSafeNum(gstRatePct, 18, 0, 28);
+
   const taxPreview = calculateClientTaxPreview(
     subtotal - discount,
-    Number(gstRatePct || 18),
+    safeGstRate,
     company?.primary_state || 'West Bengal',
-    customerState
+    customerState || company?.primary_state || 'West Bengal'
   );
 
   const handleSaveDraft = async (): Promise<QuotationRecord | null> => {
     setSaving(true);
     try {
+      const sanitizedLineItems = lineItems.map((item, idx) => ({
+        sn: idx + 1,
+        description: String(item.description || '').trim() || `Item ${idx + 1}`,
+        hsnSac: String(item.hsnSac || '').trim(),
+        unit: String(item.unit || 'Nos').trim(),
+        qty: parseSafeNum(item.qty, 1, 0),
+        unitRateInr: parseSafeNum(item.unitRateInr, 0, 0)
+      }));
+
       const saved = await callGasApi<QuotationRecord>('quotations.save', {
         quoteId: activeQuoteId || undefined,
         tenderId,
-        title: title || 'Draft Technical & Commercial Quotation',
-        customerOrgName: customerOrgName || 'Procurement Authority',
-        customerState,
-        lineItems,
+        title: title.trim() || 'Draft Technical & Commercial Quotation',
+        customerOrgName: customerOrgName.trim() || 'Procurement Authority',
+        customerState: customerState || company?.primary_state || 'West Bengal',
+        lineItems: sanitizedLineItems,
         discountInr: discount,
-        gstRatePct: Number(gstRatePct || 18),
+        gstRatePct: safeGstRate,
         termsText,
         technicalDraftText
       });
@@ -213,7 +235,7 @@ export const QuotationBuilderPage: React.FC = () => {
 
   return (
     <DashboardLayout
-      title="Quotation Generator"
+      title="Quotation Builder"
       subtitle="Build BOQ pricing, technical drafts & deterministic GST PDFs"
       actions={
         <Button size="sm" variant="outline" icon={<Plus className="h-4 w-4" />} onClick={resetNewQuote}>
@@ -323,8 +345,8 @@ export const QuotationBuilderPage: React.FC = () => {
                         label={idx === 0 ? 'Qty' : undefined}
                         type="number"
                         min={0}
-                        value={row.qty}
-                        onChange={(e) => updateRow(idx, { qty: Number(e.target.value) })}
+                        value={isNaN(row.qty) ? '' : row.qty}
+                        onChange={(e) => updateRow(idx, { qty: parseSafeNum(e.target.value, 0, 0) })}
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -332,8 +354,8 @@ export const QuotationBuilderPage: React.FC = () => {
                         label={idx === 0 ? 'Unit Rate (₹)' : undefined}
                         type="number"
                         min={0}
-                        value={row.unitRateInr}
-                        onChange={(e) => updateRow(idx, { unitRateInr: Number(e.target.value) })}
+                        value={isNaN(row.unitRateInr) ? '' : row.unitRateInr}
+                        onChange={(e) => updateRow(idx, { unitRateInr: parseSafeNum(e.target.value, 0, 0) })}
                       />
                     </div>
                     <div className="flex items-center justify-between sm:col-span-1 sm:justify-end">
@@ -383,17 +405,17 @@ export const QuotationBuilderPage: React.FC = () => {
                 {taxPreview.taxMode === 'CGST_SGST' ? (
                   <>
                     <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                      <span>CGST ({Number(gstRatePct) / 2}%):</span>
+                      <span>CGST ({safeGstRate / 2}%):</span>
                       <span className="font-mono">{formatInr(taxPreview.cgstInr)}</span>
                     </div>
                     <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                      <span>SGST ({Number(gstRatePct) / 2}%):</span>
+                      <span>SGST ({safeGstRate / 2}%):</span>
                       <span className="font-mono">{formatInr(taxPreview.sgstInr)}</span>
                     </div>
                   </>
                 ) : (
                   <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                    <span>IGST ({gstRatePct}%):</span>
+                    <span>IGST ({safeGstRate}%):</span>
                     <span className="font-mono">{formatInr(taxPreview.igstInr)}</span>
                   </div>
                 )}
