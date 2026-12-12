@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   Building2,
+  Code2,
   Download,
   Globe2,
   IndianRupee,
@@ -220,6 +221,7 @@ export const AdminSourcesAndTendersPage: React.FC = () => {
     stateScope: 'All India',
     connectorType: 'XML_FEED',
     endpointUrl: '',
+    parserConfig: '{\n  "rootTag": "tender",\n  "idTag": "tender_id",\n  "titleTag": "title",\n  "orgTag": "organization",\n  "closingTag": "closing_date",\n  "defaultState": "All India"\n}',
     isActive: true,
     pollIntervalHrs: '6',
     notes: ''
@@ -307,13 +309,20 @@ export const AdminSourcesAndTendersPage: React.FC = () => {
 
   const openEditSource = (s?: TenderSource) => {
     if (s) {
+      let formattedConfig = s.parser_config_json || '';
+      try {
+        formattedConfig = JSON.stringify(JSON.parse(s.parser_config_json || '{}'), null, 2);
+      } catch {
+        formattedConfig = s.parser_config_json || '';
+      }
       setSourceForm({
         sourceId: s.source_id,
         sourceName: s.source_name,
         portalType: s.portal_type,
         stateScope: s.state_scope,
         connectorType: s.connector_type,
-        endpointUrl: s.endpoint_url,
+        endpointUrl: s.endpoint_url || '',
+        parserConfig: formattedConfig,
         isActive: Boolean(s.is_active),
         pollIntervalHrs: String(s.poll_interval_hrs || 6),
         notes: s.notes || ''
@@ -326,6 +335,7 @@ export const AdminSourcesAndTendersPage: React.FC = () => {
         stateScope: 'All India',
         connectorType: 'XML_FEED',
         endpointUrl: '',
+        parserConfig: '{\n  "rootTag": "tender",\n  "idTag": "tender_id",\n  "titleTag": "title",\n  "orgTag": "organization",\n  "closingTag": "closing_date",\n  "defaultState": "All India"\n}',
         isActive: true,
         pollIntervalHrs: '6',
         notes: ''
@@ -336,9 +346,19 @@ export const AdminSourcesAndTendersPage: React.FC = () => {
 
   const handleSaveSource = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Validate JSON syntax before sending
+    if (sourceForm.parserConfig.trim()) {
+      try {
+        JSON.parse(sourceForm.parserConfig);
+      } catch (err) {
+        showToast('Invalid JSON Config', 'error', 'Check syntax (curly braces, quotes) in Parser Configuration.');
+        return;
+      }
+    }
     try {
       await callGasApi('admin.sources.upsert', {
         ...sourceForm,
+        parserConfig: sourceForm.parserConfig.trim(),
         pollIntervalHrs: Number(sourceForm.pollIntervalHrs || 6)
       });
       showToast('Source connector saved', 'success');
@@ -524,11 +544,16 @@ export const AdminSourcesAndTendersPage: React.FC = () => {
         </Card>
       </div>
 
-      {/* Configure Source Modal */}
+      {/* Configure Source Modal with Direct JSON Parser Configuration Box */}
       <Modal open={sourceModalOpen} onClose={() => setSourceModalOpen(false)} title="Configure Tender Source Connector">
         <form onSubmit={handleSaveSource} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Source Name *" required value={sourceForm.sourceName} onChange={(e) => setSourceForm({ ...sourceForm, sourceName: e.target.value })} />
+            <Input
+              label="Source Name *"
+              required
+              value={sourceForm.sourceName}
+              onChange={(e) => setSourceForm({ ...sourceForm, sourceName: e.target.value })}
+            />
             <Select
               label="Portal Type"
               value={sourceForm.portalType}
@@ -561,12 +586,50 @@ export const AdminSourcesAndTendersPage: React.FC = () => {
               options={INDIAN_STATES.map((s) => ({ value: s, label: s }))}
             />
           </div>
-          <Input label="Authorized Feed / API Endpoint URL" value={sourceForm.endpointUrl} onChange={(e) => setSourceForm({ ...sourceForm, endpointUrl: e.target.value })} placeholder="https://..." />
+
+          <Input
+            label="Authorized Feed / API Endpoint URL"
+            value={sourceForm.endpointUrl}
+            onChange={(e) => setSourceForm({ ...sourceForm, endpointUrl: e.target.value })}
+            placeholder="https://..."
+          />
+
+          {/* Dedicated Parser Configuration JSON Editor */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
+                Parser Configuration (JSON)
+              </label>
+              <span className="font-mono text-[10px] text-blue-600 dark:text-blue-400 flex items-center gap-1">
+                <Code2 className="h-3 w-3" /> XML / JSON Tags
+              </span>
+            </div>
+            <Textarea
+              rows={4}
+              value={sourceForm.parserConfig}
+              onChange={(e) => setSourceForm({ ...sourceForm, parserConfig: e.target.value })}
+              className="font-mono text-xs"
+              placeholder='{\n  "rootTag": "tender",\n  "idTag": "tender_id",\n  "titleTag": "title",\n  "orgTag": "organization",\n  "closingTag": "closing_date"\n}'
+            />
+          </div>
+
           <label className="flex items-center gap-2 text-xs font-semibold">
-            <input type="checkbox" checked={sourceForm.isActive} onChange={(e) => setSourceForm({ ...sourceForm, isActive: e.target.checked })} />
+            <input
+              type="checkbox"
+              checked={sourceForm.isActive}
+              onChange={(e) => setSourceForm({ ...sourceForm, isActive: e.target.checked })}
+              className="h-4 w-4 rounded border-slate-300 text-blue-600"
+            />
             Connector Active in Scheduled Hunter
           </label>
-          <Textarea label="Notes" rows={2} value={sourceForm.notes} onChange={(e) => setSourceForm({ ...sourceForm, notes: e.target.value })} />
+
+          <Textarea
+            label="Notes"
+            rows={2}
+            value={sourceForm.notes}
+            onChange={(e) => setSourceForm({ ...sourceForm, notes: e.target.value })}
+          />
+
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setSourceModalOpen(false)}>Cancel</Button>
             <Button type="submit">Save Connector</Button>
