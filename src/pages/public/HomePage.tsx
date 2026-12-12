@@ -2,14 +2,17 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  Building2,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Factory,
   Globe2,
+  HardHat,
+  PackageCheck,
   Share2,
   ShieldCheck,
-  Sparkles,
-  XCircle
+  Sparkles
 } from 'lucide-react';
 import {
   CORE_12_MODULES,
@@ -22,10 +25,12 @@ import { buildLinkedInShareUrl, buildWhatsAppShareUrl } from '@/services/apiClie
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { Badge, Button, Card, HumanReviewBanner } from '@/components/ui/Primitives';
 import {
+  BeforeAfterWorkflowVisual,
   BidKanbanVisual,
   CorrigendumDiffVisual,
   DocumentVaultVisual,
   HeroTenderWorkspaceMockup,
+  InteractiveDashboardShowcase,
   PipelineArchitectureDiagram,
   QuotationMathVisual
 } from '@/components/ui/Illustrations';
@@ -46,6 +51,45 @@ const HOME_FAQS = [
   {
     q: 'How does subscription billing work?',
     a: 'Start with a 14-day guided trial. Paid plans (Starter ₹999, Professional ₹2,999, Business ₹7,999 + GST) are activated via UPI or NEFT/bank transfer proof verification with deterministic GST Tax Invoices generated as PDFs.'
+  }
+];
+
+const INDUSTRY_USE_CASES = [
+  {
+    title: 'Small Suppliers & Traders',
+    icon: <PackageCheck className="h-5 w-5 text-blue-600" />,
+    points: [
+      'Automated GeM & CPPP keyword matching without daily manual browsing',
+      'Instant alerts when GST, PAN, or Udyam/MSME certificates near expiry',
+      'Clean BOQ quotation PDFs ready for commercial review'
+    ]
+  },
+  {
+    title: 'Civil, Electrical & MEP Contractors',
+    icon: <HardHat className="h-5 w-5 text-amber-600" />,
+    points: [
+      'State & NIC GePNIC tender consolidation with duplicate merging',
+      'AI extraction of turnover, work-experience, and EMD requirements',
+      'Multi-stage T-10, T-5, T-48h, and T-24h deadline reminders'
+    ]
+  },
+  {
+    title: 'Manufacturers & OEMs',
+    icon: <Factory className="h-5 w-5 text-emerald-600" />,
+    points: [
+      'Side-by-side technical specification comparison against product catalog',
+      'PSU procurement tracking across BHEL, IOCL, Coal India & GRSE',
+      'ISO & test certificate validity tracking across multiple bids'
+    ]
+  },
+  {
+    title: 'EPC Companies & Engineering Firms',
+    icon: <Building2 className="h-5 w-5 text-indigo-600" />,
+    points: [
+      'Multi-user team seats with role-scoped review workflows',
+      'Corrigendum monitoring for revised schedules & scope addenda',
+      'Win/loss pipeline analytics and Authorized Procurement Intelligence API'
+    ]
   }
 ];
 
@@ -117,46 +161,41 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. Problem vs Solution Comparison */}
+      {/* 2. Problem vs Solution Visual Before-and-After */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <Badge tone="slate">Why Procurement Teams Switch</Badge>
+        <div className="mx-auto mb-9 max-w-2xl text-center">
+          <Badge tone="slate">Before &amp; After Automation</Badge>
           <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
             Stop losing winnable bids to scattered portals and missed clauses
           </h2>
         </div>
+        <BeforeAfterWorkflowVisual />
+      </section>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          <Card className="border-rose-200/80 bg-rose-50/30 dark:border-rose-900/50 dark:bg-rose-950/10">
-            <h3 className="flex items-center gap-2 text-base font-bold text-rose-800 dark:text-rose-300">
-              <XCircle className="h-5 w-5" />
-              Fragmented Manual Bidding
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
-              <li>&bull; Employees spend hours checking CPPP, GeM &amp; state websites daily.</li>
-              <li>&bull; Critical turnover or experience clauses stay buried inside 120-page PDFs.</li>
-              <li>&bull; Expired GST/ISO certificates or overlooked corrigenda cause last-minute panic.</li>
-              <li>&bull; Repetitive copy-pasting of BOQ pricing and commercial terms for every bid.</li>
-            </ul>
-          </Card>
-
-          <Card className="border-emerald-200/80 bg-emerald-50/30 dark:border-emerald-900/50 dark:bg-emerald-950/10">
-            <h3 className="flex items-center gap-2 text-base font-bold text-emerald-800 dark:text-emerald-300">
-              <CheckCircle2 className="h-5 w-5" />
-              Automated TenderSetu Operations
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
-              <li>&bull; Automated Hunter &amp; Duplicate Detector consolidate notices in one dashboard.</li>
-              <li>&bull; Gemini AI extracts specs, EMD, dates, and flags missing company evidence.</li>
-              <li>&bull; Document Vault sends 30/15/7-day expiry alerts before certificates lapse.</li>
-              <li>&bull; Draft Quotations export cleanly to Google Docs PDF with deterministic GST math.</li>
-            </ul>
-          </Card>
+      {/* 3. Operational Benefits & Measurable Workflow Design */}
+      <section className="border-y border-slate-200 bg-white py-12 dark:border-slate-800 dark:bg-slate-900/50">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { metric: '12 Modules', label: 'End-to-End Automated Operations', sub: 'From discovery to bid outcome analytics' },
+              { metric: '4 Stages', label: 'Automated Deadline Reminders', sub: 'T-10, T-5, T-48h & T-24h + Calendar sync' },
+              { metric: '100%', label: 'Deterministic Financial Math', sub: 'Exact CGST/SGST vs. IGST & BOQ totals' },
+              { metric: '1:N Shared', label: 'Master-Tender AI Caching', sub: 'Deduplicated parsing preserving free quotas' }
+            ].map((b) => (
+              <Card key={b.label} padding="sm" className="text-center">
+                <p className="font-mono text-2xl font-extrabold text-blue-600 dark:text-blue-400">
+                  {b.metric}
+                </p>
+                <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{b.label}</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{b.sub}</p>
+              </Card>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 3. Automated Pipeline Diagram */}
-      <section className="border-y border-slate-200 bg-slate-100/70 py-14 dark:border-slate-800 dark:bg-slate-900/40">
+      {/* 4. Automated Pipeline Diagram */}
+      <section className="bg-slate-100/70 py-14 dark:bg-slate-900/30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
@@ -173,8 +212,22 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. Alternating Feature Storytelling */}
-      <section className="mx-auto max-w-7xl space-y-16 px-4 py-16 sm:px-6 lg:px-8">
+      {/* 5. Interactive Dashboard Showcase */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-8 max-w-2xl text-center">
+          <Badge tone="blue">Product Workspace Showcase</Badge>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+            Explore the Bid Management Interface
+          </h2>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            Switch tabs below to inspect how TenderSetu organizes discovery, AI extraction, BOQ quotes, and bid stages.
+          </p>
+        </div>
+        <InteractiveDashboardShowcase />
+      </section>
+
+      {/* 6. Alternating Feature Storytelling */}
+      <section className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <div>
             <Badge tone="amber">Corrigendum &amp; Deadline Protection</Badge>
@@ -227,8 +280,36 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. 12 Core Modules Grid */}
-      <section className="border-t border-slate-200 bg-white py-14 dark:border-slate-800 dark:bg-slate-900/60">
+      {/* 7. Use Cases & Industry Applications */}
+      <section className="border-y border-slate-200 bg-slate-100/70 py-14 dark:border-slate-800 dark:bg-slate-900/40">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <Badge tone="indigo">Use Cases &amp; Industry Applications</Badge>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+              Tailored for Every B2B Procurement Participant
+            </h2>
+          </div>
+
+          <div className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {INDUSTRY_USE_CASES.map((uc) => (
+              <Card key={uc.title} padding="sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800">
+                  {uc.icon}
+                </div>
+                <h3 className="mt-3 text-sm font-bold text-slate-900 dark:text-white">{uc.title}</h3>
+                <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+                  {uc.points.map((pt) => (
+                    <li key={pt}>&bull; {pt}</li>
+                  ))}
+                </ul>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. 12 Core Modules Grid */}
+      <section className="bg-white py-14 dark:bg-slate-900/60">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
@@ -244,19 +325,17 @@ export const HomePage: React.FC = () => {
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {CORE_12_MODULES.map((m) => (
-              <Card key={m.id} padding="sm" className="flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">
-                      MODULE {String(m.id).padStart(2, '0')}
-                    </span>
-                    <Badge tone="slate">{m.category}</Badge>
-                  </div>
-                  <h3 className="mt-2 text-sm font-bold text-slate-900 dark:text-white">{m.name}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                    {m.description}
-                  </p>
+              <Card key={m.id} padding="sm">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">
+                    MODULE {String(m.id).padStart(2, '0')}
+                  </span>
+                  <Badge tone="slate">{m.category}</Badge>
                 </div>
+                <h3 className="mt-2 text-sm font-bold text-slate-900 dark:text-white">{m.name}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  {m.description}
+                </p>
               </Card>
             ))}
           </div>
@@ -267,7 +346,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. Portal Coverage */}
+      {/* 9. Portal Coverage */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <Badge tone="indigo">
@@ -298,7 +377,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 7. Pricing Preview */}
+      {/* 10. Pricing Preview */}
       <section className="border-y border-slate-200 bg-slate-100/70 py-14 dark:border-slate-800 dark:bg-slate-900/40">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
@@ -368,7 +447,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 8. Clearly Labeled Placeholder Testimonials / Pilot Feedback */}
+      {/* 11. Clearly Labeled Placeholder Testimonials */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <Badge tone="slate">Customer Validation</Badge>
@@ -403,7 +482,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 9. FAQs */}
+      {/* 12. FAQs */}
       <section className="border-t border-slate-200 bg-white py-14 dark:border-slate-800 dark:bg-slate-900/50">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <h2 className="text-center text-2xl font-bold text-slate-900 dark:text-white">
@@ -437,7 +516,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 10. Final CTA & Share */}
+      {/* 13. Final CTA & Share */}
       <section className="bg-slate-900 py-14 text-white dark:bg-blue-950/60">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 px-4 text-center sm:px-6 md:flex-row md:text-left">
           <div>
