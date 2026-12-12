@@ -40,7 +40,9 @@ import {
   CorrigendumDiffVisual,
   DocumentVaultVisual,
   PipelineArchitectureDiagram,
-  QuotationMathVisual
+  QuotationMathVisual,
+  SecurityArchitectureVisual,
+  ServiceArchitectureVisual
 } from '@/components/ui/Illustrations';
 
 /* --------------------------- FeaturesPage ------------------------- */
@@ -199,7 +201,6 @@ export const PricingPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Subscription Plans */}
         <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {subscriptions.map((plan) => {
             const features = safeJsonParse<string[]>(plan.features_json, []);
@@ -257,7 +258,6 @@ export const PricingPage: React.FC = () => {
           })}
         </div>
 
-        {/* Add-On & Specialized Services */}
         <div className="mt-14">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">
             Value-Added Services &amp; Enterprise Add-Ons
@@ -288,7 +288,6 @@ export const PricingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Deterministic GST Calculator */}
         <Card className="mt-12">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             Deterministic GST Invoice Preview Calculator
@@ -375,7 +374,7 @@ export const ServiceDetailPage: React.FC = () => {
           <ArrowLeft className="h-3.5 w-3.5" /> Back to All Plans &amp; Services
         </Link>
 
-        <Card className="mt-4">
+        <Card className="mt-4 space-y-6">
           <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-6 dark:border-slate-800 md:flex-row md:items-start">
             <div>
               <Badge tone="blue">{item.service_type}</Badge>
@@ -397,8 +396,9 @@ export const ServiceDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Specifications & Suitability */}
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <ServiceArchitectureVisual serviceName={item.service_name} />
+
+          <div className="grid gap-6 md:grid-cols-2">
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Included Capabilities
@@ -447,8 +447,28 @@ export const ServiceDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Verified Reviews Placeholder + CTA + Social Sharing */}
-          <div className="mt-8 flex flex-col justify-between gap-4 border-t border-slate-200 pt-6 dark:border-slate-800 sm:flex-row sm:items-center">
+          {/* Offering FAQs & Verified Review Placeholder */}
+          <div className="grid gap-4 border-t border-slate-200 pt-6 dark:border-slate-800 md:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 p-4 text-xs dark:border-slate-800">
+              <h3 className="font-bold text-slate-900 dark:text-white">Offering FAQs</h3>
+              <p className="mt-2 font-semibold">How is GST billed?</p>
+              <p className="text-slate-600 dark:text-slate-400">
+                18% GST is applied deterministically (CGST+SGST intra-state or IGST inter-state) and issued as a Drive PDF Tax Invoice.
+              </p>
+              <p className="mt-2 font-semibold">Can I upgrade later?</p>
+              <p className="text-slate-600 dark:text-slate-400">
+                Yes, upgrade anytime from your Subscription tab without losing saved bids or compliance documents.
+              </p>
+            </div>
+            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4 text-xs dark:border-slate-700 dark:bg-slate-950">
+              <Badge tone="amber">Verified Customer Reviews — Placeholder</Badge>
+              <p className="mt-2 italic text-slate-600 dark:text-slate-400">
+                Verified reviews for {item.service_name} will be published here once pilot customers authorize publication.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between gap-4 border-t border-slate-200 pt-6 dark:border-slate-800 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="primary" size="lg" onClick={() => navigate('/register')}>
                 Get Started Now
@@ -485,7 +505,6 @@ export const ServiceDetailPage: React.FC = () => {
           </div>
         </Card>
 
-        {/* Related Offerings */}
         <div className="mt-10">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">Related Offerings</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -516,7 +535,7 @@ export const ServiceDetailPage: React.FC = () => {
 /* ---------------------------- AboutPage --------------------------- */
 export const AboutPage: React.FC = () => (
   <PublicLayout>
-    <div className="mx-auto max-w-4xl space-y-8 px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6">
       <div>
         <Badge tone="blue">About TenderSetu</Badge>
         <h1 className="mt-3 text-3xl font-extrabold text-slate-900 dark:text-white">
@@ -529,6 +548,8 @@ export const AboutPage: React.FC = () => (
           is repetitive.
         </p>
       </div>
+
+      <SecurityArchitectureVisual />
 
       <div className="grid gap-5 md:grid-cols-2">
         <Card>
