@@ -23,6 +23,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify repository root files
+        run: |
+          echo "=== Files in repository root ==="
+          ls -la
+          if [ ! -f "tsconfig.json" ]; then
+            echo "::error::Missing exact lowercase 'tsconfig.json' in the repository root alongside package.json."
+            exit 1
+          fi
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
