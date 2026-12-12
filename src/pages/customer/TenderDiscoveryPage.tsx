@@ -6,7 +6,8 @@ import {
   Columns3,
   Download,
   ExternalLink,
-  Search
+  Search,
+  X
 } from 'lucide-react';
 import {
   INDIAN_STATES,
@@ -32,6 +33,8 @@ import {
   Skeleton
 } from '@/components/ui/Primitives';
 
+const COMPARE_STORAGE_KEY = 'ts_compare_ids';
+
 export const TenderDiscoveryPage: React.FC = () => {
   const { showToast } = useToast();
 
@@ -47,7 +50,16 @@ export const TenderDiscoveryPage: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState('');
   const [minScore, setMinScore] = useState('0');
 
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // Persist comparison selections in sessionStorage to survive pagination and filter changes
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => {
+    try {
+      const raw = sessionStorage.getItem(COMPARE_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [compareOpen, setCompareOpen] = useState(false);
   const [comparing, setComparing] = useState(false);
   const [compareData, setCompareData] = useState<TenderComparisonResponse | null>(null);
@@ -85,18 +97,37 @@ export const TenderDiscoveryPage: React.FC = () => {
 
   const toggleSelect = (tenderId: string) => {
     setSelectedIds((prev) => {
-      if (prev.includes(tenderId)) return prev.filter((id) => id !== tenderId);
-      if (prev.length >= 3) {
-        showToast('Comparison limit', 'warning', 'Select up to 3 tenders to compare side by side.');
-        return prev;
+      let updated: string[];
+      if (prev.includes(tenderId)) {
+        updated = prev.filter((id) => id !== tenderId);
+      } else {
+        if (prev.length >= 3) {
+          showToast('Comparison limit', 'warning', 'You can select up to 3 tenders to compare side by side.');
+          return prev;
+        }
+        updated = [...prev, tenderId];
       }
-      return [...prev, tenderId];
+      try {
+        sessionStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // Ignore storage error
+      }
+      return updated;
     });
+  };
+
+  const clearSelected = () => {
+    setSelectedIds([]);
+    try {
+      sessionStorage.removeItem(COMPARE_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
   };
 
   const handleCompare = async () => {
     if (selectedIds.length < 2) {
-      showToast('Select at least 2 tenders', 'warning');
+      showToast('Select at least 2 tenders', 'warning', 'Check 2 or 3 tenders across any page to compare.');
       return;
     }
     setComparing(true);
@@ -151,6 +182,21 @@ export const TenderDiscoveryPage: React.FC = () => {
       subtitle={`${total} matched procurement notice(s) across connected portals`}
       actions={
         <>
+          {selectedIds.length > 0 && (
+            <div className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-xs dark:border-blue-900 dark:bg-blue-950">
+              <span className="font-semibold text-blue-700 dark:text-blue-300">
+                {selectedIds.length}/3 Selected
+              </span>
+              <button
+                type="button"
+                onClick={clearSelected}
+                aria-label="Clear selections"
+                className="rounded p-0.5 text-blue-500 hover:bg-blue-100 dark:hover:bg-blue-900"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
           <Button
             size="sm"
             variant="outline"
@@ -275,7 +321,7 @@ export const TenderDiscoveryPage: React.FC = () => {
                         checked={isSelected}
                         onChange={() => toggleSelect(t.tender_id)}
                         aria-label={`Select ${t.title} for comparison`}
-                        className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600"
+                        className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
