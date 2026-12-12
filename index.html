@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TenderSetu — Tender and Quotation as a Service | AI Procurement Intelligence</title>
+    <meta
+      name="description"
+      content="Discover relevant government and private tenders across CPPP, GeM, GePNIC, State & PSU portals. AI eligibility checklists, corrigendum alerts, and draft quotations for Indian SMEs, contractors, and EPC firms."
+    />
+    <meta property="og:title" content="TenderSetu — AI Tender & Quotation Intelligence" />
+    <meta
+      property="og:description"
+      content="Never miss a relevant tender. Never overlook an eligibility condition. Never forget a submission deadline."
+    />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M8 10h16v3H17.5v11h-3V13H8v-3z' fill='%233B82F6'/%3E%3Ccircle cx='22.5' cy='21.5' r='3.5' fill='%2310B981'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('tendersetu_theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
